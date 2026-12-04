@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+
+// defining the schema
+// passwordless authentication
+model User{
+  id String @id 
+  email String  @unique
+  name String
+  provider AuthProvider
+  createdAt DateTime @default(now())
+  conversations Conversation[]
+}
+
+enum AuthProvider{ //  OAuth providers for passwordless authentication
+  Google 
+  Github
+}
+
+model Conversation{
+  id String @id @default(uuid())
+  title String?
+  slug String
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  messages Message[]
+}
+
+model Message{
+  id Int @id @default(autoincrement())
+  content String
+  role MessageRole
+  conversationId String 
+  userId String 
+  createdAt DateTime @default(now())
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+}
+
+enum MessageRole{
+  User
+  Model
+}
