@@ -7,7 +7,6 @@ import dotenv from "dotenv"; // loading .env file variables
 import middleware from "./middleware.js";
 import cors from "cors"; // cross-origin-resource-sharing
 import { prisma } from "./db.js";   // getting prisma client instance
-import { MessageRole } from "./generated/prisma/enums.js"; // getting MessageRole enum
 dotenv.config(); // loads env variables from .env file
 const credentials = {
     TAVILY_API_KEY: process.env.TAVILY_API_KEY || "",
@@ -52,7 +51,7 @@ app.get("/conversations", middleware, (req:any, res) => {
                 title: true,
                 slug: true
             }
-        }).then((conversations) => {
+        }).then((conversations:any) => {
             res.json({ conversations })
         })
     } catch (err) {
@@ -95,7 +94,7 @@ app.delete("/conversation/:conversationId",  async (req:any, res) => {
     try {
         // 1. onDelete Cascade : auto delete all messages associated with the conversation
         // 2. Alternative: Delete messages manually using a transaction
-        await prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx:any) => {
             await tx.message.deleteMany({
                 where: {
                     conversationId: conversationId
@@ -289,14 +288,14 @@ app.post("/apnaGPT_ask/follow_up", middleware, async (req:any, res) => {
     console.log("webSearchResults: ", webSearchResults);
 
     // 2. forward the full history(full context) to the LLM
-    const history = conversation.messages.map(m => ({
+    const history = conversation.messages.map((m:any) => ({
         role: m.role === "User" ? "user" : "model",
         content: m.content
     }));
     
     const userPrompt = PROMPT_TEMPLATE.replace("{WEB_SEARCH_RESULTS}", JSON.stringify(webSearchResults))
         .replace("{USER_QUERY}", query);
-    const historySteps = conversation.messages.map((message) => ({
+    const historySteps = conversation.messages.map((message:any) => ({
         type: message.role === "User" ? "user_input" : "model_output",
         content: [
             {
@@ -331,7 +330,7 @@ const input = [
         stream = await groq.chat.completions.create({messages: [
             {
                 role: "user",
-                content: input.map(step => step.content.map(c => c.text).join("\n")).join("\n")
+                content: input.map(step => step.content.map((c:any) => c.text).join("\n")).join("\n")
             },{
                 role: "system",
                 content: SYSTEM_PROMPT,
