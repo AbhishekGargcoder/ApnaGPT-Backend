@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { prisma } from "./db.js";
 
 const supabase_url = process.env.SUPABASE_URL || "";
-const supabase_key = process.env.SUPABASE_SECRET_KEY || "";
+const supabase_key = process.env.SUPABASE_PUBLISHABLE_KEY || "";
 const supabaseClient = createClient(supabase_url, supabase_key);
 
 // declare global { // Extending Express's Request interface to include userId.
